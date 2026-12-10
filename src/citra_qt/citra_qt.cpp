@@ -2956,9 +2956,7 @@ void GMainWindow::UpdateSecondaryWindowVisibility() {
         }
         if (Settings::values.urso_touch_window.GetValue()) {
             secondary_window->setAttribute(Qt::WA_ShowWithoutActivating);
-            if (!urso_off_screen) {
-                secondary_window->resize(640, 480); // the bottom screen at 2x
-            }
+            secondary_window->resize(640, 480); // the bottom screen at 2x, every time (a layout may have grown it)
             secondary_window->show();
             const QRect desktop = QGuiApplication::primaryScreen()->virtualGeometry();
             secondary_window->move(desktop.left() - secondary_window->frameGeometry().width() - 200,

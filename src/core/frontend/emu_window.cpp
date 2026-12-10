@@ -205,10 +205,16 @@ void EmuWindow::UpdateCurrentFramebufferLayout(u32 width, u32 height, bool is_po
 
     const Settings::PortraitLayoutOption portrait_layout_option =
         Settings::values.portrait_layout_option.GetValue();
-    const auto min_size = is_portrait_mode
-                              ? Layout::GetMinimumSizeFromPortraitLayout()
-                              : Layout::GetMinimumSizeFromLayout(
-                                    layout_option, Settings::values.upright_screen.GetValue());
+    // Urso fork: the touch window shows one screen whatever the main layout, so it keeps a single screen's minimum
+    // size (with the main layout's, it grew wider after Side by Side and its picture got black bars)
+    const bool urso_touch_window = is_secondary && Settings::values.urso_touch_window.GetValue() &&
+                                   layout_option != Settings::LayoutOption::SeparateWindows;
+    const auto min_size =
+        is_portrait_mode
+            ? Layout::GetMinimumSizeFromPortraitLayout()
+            : Layout::GetMinimumSizeFromLayout(urso_touch_window ? Settings::LayoutOption::SingleScreen
+                                                                 : layout_option,
+                                               Settings::values.upright_screen.GetValue());
 
     width = std::max(width, min_size.first);
     height = std::max(height, min_size.second);
@@ -282,8 +288,7 @@ void EmuWindow::UpdateCurrentFramebufferLayout(u32 width, u32 height, bool is_po
 #else
     // Urso fork: with urso_touch_window the secondary window always shows the bottom (touch) screen, swapped or not,
     // whatever the main window's layout (Separate Windows works as upstream).
-    if (is_secondary && Settings::values.urso_touch_window.GetValue() &&
-        layout_option != Settings::LayoutOption::SeparateWindows) {
+    if (urso_touch_window) {
         layout = Layout::SingleFrameLayout(width, height, true,
                                            Settings::values.upright_screen.GetValue());
     }
