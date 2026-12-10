@@ -1127,7 +1127,7 @@ void RendererVulkan::SwapBuffers() {
     system.perf_stats->StartSwap();
     screenRendered = false;
 #ifndef ANDROID
-    if (Settings::values.layout_option.GetValue() == Settings::LayoutOption::SeparateWindows) {
+    if (Settings::SecondaryWindowDrawn()) { // Urso fork: also with urso_touch_window
         ASSERT(secondary_window);
         secondaryWindowEnabled = true;
     } else {
@@ -1149,7 +1149,7 @@ void RendererVulkan::SwapBuffers() {
     isSecondaryWindow = false;
     RenderToWindow(main_present_window, layout, false);
 #ifndef ANDROID
-    if (Settings::values.layout_option.GetValue() == Settings::LayoutOption::SeparateWindows) {
+    if (Settings::SecondaryWindowDrawn()) { // Urso fork: also with urso_touch_window
         ASSERT(secondary_window);
         const auto& secondary_layout = secondary_window->GetFramebufferLayout();
         if (!secondary_present_window_ptr) {

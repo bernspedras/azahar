@@ -59,6 +59,7 @@ foreach(KEY IN ITEMS
     "delay_game_render_thread_us"
     "simulate_3ds_gpu_timings"
     "layout_option"
+    "urso_touch_window"
     "swap_screen"
     "upright_screen"
     "secondary_display_layout"

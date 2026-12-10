@@ -100,6 +100,12 @@ const std::vector<UISettings::Shortcut> QtConfig::default_hotkeys{ {
      {QStringLiteral("Toggle Filter Bar"),        QStringLiteral("Main Window"), {QStringLiteral("Ctrl+F"), QStringLiteral(""), Qt::ApplicationShortcut}},
      {QStringLiteral("Toggle Per-Application Speed"),  QStringLiteral("Main Window"), {QStringLiteral("Ctrl+Z"), QStringLiteral(""), Qt::ApplicationShortcut}},
      {QStringLiteral("Toggle Screen Layout"),     QStringLiteral("Main Window"), {QStringLiteral("F10"),    QStringLiteral(""), Qt::ApplicationShortcut}},
+     // Urso fork: one key per layout (the same Ctrl+Shift+digit in our Cemu and melonDS forks)
+     {QStringLiteral("Set Screen Layout Single Screen"), QStringLiteral("Main Window"), {QStringLiteral("Ctrl+Shift+1"), QStringLiteral(""), Qt::ApplicationShortcut}},
+     {QStringLiteral("Set Screen Layout Default"),       QStringLiteral("Main Window"), {QStringLiteral("Ctrl+Shift+2"), QStringLiteral(""), Qt::ApplicationShortcut}},
+     {QStringLiteral("Set Screen Layout Side by Side"),  QStringLiteral("Main Window"), {QStringLiteral("Ctrl+Shift+3"), QStringLiteral(""), Qt::ApplicationShortcut}},
+     {QStringLiteral("Set Screen Layout Large Screen"),  QStringLiteral("Main Window"), {QStringLiteral("Ctrl+Shift+4"), QStringLiteral(""), Qt::ApplicationShortcut}},
+     {QStringLiteral("Set Screen Layout Hybrid Screen"), QStringLiteral("Main Window"), {QStringLiteral("Ctrl+Shift+5"), QStringLiteral(""), Qt::ApplicationShortcut}},
      {QStringLiteral("Toggle Status Bar"),        QStringLiteral("Main Window"), {QStringLiteral("Ctrl+S"), QStringLiteral(""), Qt::ApplicationShortcut}},
      {QStringLiteral("Toggle Texture Dumping"),   QStringLiteral("Main Window"), {QStringLiteral(""),       QStringLiteral(""), Qt::ApplicationShortcut}},
      {QStringLiteral("Toggle Turbo Mode"),        QStringLiteral("Main Window"), {QStringLiteral(""),      QStringLiteral(""), Qt::ApplicationShortcut}},
@@ -557,6 +563,7 @@ void QtConfig::ReadLayoutValues() {
     ReadGlobalSetting(Settings::values.pp_shader_name);
     ReadGlobalSetting(Settings::values.anaglyph_shader_name);
     ReadGlobalSetting(Settings::values.layout_option);
+    ReadGlobalSetting(Settings::values.urso_touch_window);
     ReadGlobalSetting(Settings::values.swap_screen);
     ReadGlobalSetting(Settings::values.upright_screen);
     ReadGlobalSetting(Settings::values.large_screen_proportion);
@@ -1156,6 +1163,7 @@ void QtConfig::SaveLayoutValues() {
     WriteGlobalSetting(Settings::values.pp_shader_name);
     WriteGlobalSetting(Settings::values.anaglyph_shader_name);
     WriteGlobalSetting(Settings::values.layout_option);
+    WriteGlobalSetting(Settings::values.urso_touch_window);
     WriteGlobalSetting(Settings::values.swap_screen);
     WriteGlobalSetting(Settings::values.upright_screen);
     WriteGlobalSetting(Settings::values.large_screen_proportion);

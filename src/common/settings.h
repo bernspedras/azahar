@@ -596,6 +596,9 @@ struct Values {
     SwitchableSetting<bool> simulate_3ds_gpu_timings{false, Keys::simulate_3ds_gpu_timings};
 
     SwitchableSetting<LayoutOption> layout_option{LayoutOption::Default, Keys::layout_option};
+    // Urso fork: the secondary window always draws the bottom (touch) screen, whatever the layout, for a phone
+    // to show it (the window is kept off the screen). Separate Windows works as upstream.
+    SwitchableSetting<bool> urso_touch_window{false, Keys::urso_touch_window};
     SwitchableSetting<bool> swap_screen{false, Keys::swap_screen};
     SwitchableSetting<bool> upright_screen{false, Keys::upright_screen};
     SwitchableSetting<SecondaryDisplayLayout> secondary_display_layout{
@@ -758,6 +761,12 @@ static inline void ResetTemporaryFrameLimit() {
 }
 static inline double GetFrameLimit() {
     return is_temporary_frame_limit ? temporary_frame_limit : values.frame_limit.GetValue();
+}
+
+// Urso fork: whether the secondary window is drawn: in Separate Windows (upstream), or always with urso_touch_window.
+static inline bool SecondaryWindowDrawn() {
+    return values.layout_option.GetValue() == LayoutOption::SeparateWindows ||
+           values.urso_touch_window.GetValue();
 }
 
 } // namespace Settings

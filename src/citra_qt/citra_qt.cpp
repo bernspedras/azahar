@@ -945,6 +945,23 @@ void GMainWindow::InitializeHotkeys() {
     };
 
     connect_shortcut(QStringLiteral("Toggle Screen Layout"), &GMainWindow::ToggleScreenLayout);
+    // Urso fork: one key per layout
+    const auto set_layout = [this](Settings::LayoutOption layout) {
+        Settings::values.layout_option = layout;
+        SyncMenuUISettings();
+        system.ApplySettings();
+        UpdateSecondaryWindowVisibility();
+    };
+    connect_shortcut(QStringLiteral("Set Screen Layout Single Screen"),
+                     [set_layout] { set_layout(Settings::LayoutOption::SingleScreen); });
+    connect_shortcut(QStringLiteral("Set Screen Layout Default"),
+                     [set_layout] { set_layout(Settings::LayoutOption::Default); });
+    connect_shortcut(QStringLiteral("Set Screen Layout Side by Side"),
+                     [set_layout] { set_layout(Settings::LayoutOption::SideScreen); });
+    connect_shortcut(QStringLiteral("Set Screen Layout Large Screen"),
+                     [set_layout] { set_layout(Settings::LayoutOption::LargeScreen); });
+    connect_shortcut(QStringLiteral("Set Screen Layout Hybrid Screen"),
+                     [set_layout] { set_layout(Settings::LayoutOption::HybridScreen); });
     connect_shortcut(QStringLiteral("Exit Fullscreen"), [&] {
         if (emulation_running) {
             if (secondary_window->isActiveWindow()) {
@@ -2926,12 +2943,31 @@ void GMainWindow::UpdateSecondaryWindowVisibility() {
     if (!emulation_running) {
         return;
     }
+    // Urso fork: with urso_touch_window the secondary window is drawn in every layout but kept off the screen, for a
+    // phone to show the touch screen; its geometry from Separate Windows is not overwritten meanwhile.
+    static bool urso_off_screen = false;
     if (Settings::values.layout_option.GetValue() == Settings::LayoutOption::SeparateWindows) {
         secondary_window->restoreGeometry(UISettings::values.secondarywindow_geometry);
         secondary_window->show();
+        urso_off_screen = false;
     } else {
-        UISettings::values.secondarywindow_geometry = secondary_window->saveGeometry();
-        secondary_window->hide();
+        if (!urso_off_screen) {
+            UISettings::values.secondarywindow_geometry = secondary_window->saveGeometry();
+        }
+        if (Settings::values.urso_touch_window.GetValue()) {
+            secondary_window->setAttribute(Qt::WA_ShowWithoutActivating);
+            if (!urso_off_screen) {
+                secondary_window->resize(640, 480); // the bottom screen at 2x
+            }
+            secondary_window->show();
+            const QRect desktop = QGuiApplication::primaryScreen()->virtualGeometry();
+            secondary_window->move(desktop.left() - secondary_window->frameGeometry().width() - 200,
+                                   desktop.top() + 100);
+            urso_off_screen = true;
+        } else {
+            secondary_window->hide();
+            urso_off_screen = false;
+        }
     }
     // make sure focus is on primary window whenever this changes
     if (UISettings::values.single_window_mode.GetValue()) {

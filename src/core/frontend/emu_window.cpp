@@ -279,6 +279,14 @@ void EmuWindow::UpdateCurrentFramebufferLayout(u32 width, u32 height, bool is_po
     if (is_secondary) {
         layout = Layout::AndroidSecondaryLayout(width, height);
     }
+#else
+    // Urso fork: with urso_touch_window the secondary window always shows the bottom (touch) screen, swapped or not,
+    // whatever the main window's layout (Separate Windows works as upstream).
+    if (is_secondary && Settings::values.urso_touch_window.GetValue() &&
+        layout_option != Settings::LayoutOption::SeparateWindows) {
+        layout = Layout::SingleFrameLayout(width, height, true,
+                                           Settings::values.upright_screen.GetValue());
+    }
 #endif
 
     if (render_full_stereo) {

@@ -126,7 +126,7 @@ void RendererOpenGL::SwapBuffers() {
         secondary_window->PollEvents();
     }
 #else
-    if (Settings::values.layout_option.GetValue() == Settings::LayoutOption::SeparateWindows) {
+    if (Settings::SecondaryWindowDrawn()) { // Urso fork: also with urso_touch_window
         ASSERT(secondary_window);
         if (present_to_screen) {
             const auto& secondary_layout = secondary_window->GetFramebufferLayout();
