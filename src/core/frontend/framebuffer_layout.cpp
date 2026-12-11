@@ -2,6 +2,7 @@
 // Licensed under GPLv3 or any later version
 // Refer to the LICENSE.txt file included.
 
+#include <algorithm>
 #include <cmath>
 
 #include "common/assert.h"
@@ -195,7 +196,9 @@ FramebufferLayout LargeFrameLayout(u32 width, u32 height, bool swapped, bool upr
     FramebufferLayout res{width, height, true, true, {}, {}, !upright};
     // Split the window into two parts. Give proportional width to the smaller screen
     // To do that, find the total emulation box and maximize that based on window size
-    u32 gap = (u32)(Settings::values.screen_gap.GetValue());
+    // Urso fork: the gap (as on the console, for games drawn across both screens) stands only between
+    // screens one above the other; side by side and the large screen never get it.
+    u32 gap = vertical ? (u32)(Settings::values.screen_gap.GetValue()) : 0;
 
     u32 large_height = swapped ? Core::kScreenBottomHeight : Core::kScreenTopHeight;
     u32 small_height = static_cast<u32>(swapped ? Core::kScreenTopHeight / scale_factor
@@ -304,6 +307,24 @@ FramebufferLayout LargeFrameLayout(u32 width, u32 height, bool swapped, bool upr
     }
 }
 
+// Urso fork: the hybrid layout's sizes, in 3DS pixels. The right column keeps the width it always had
+// (the top screen's width / 2.25) and holds the top screen, the gap and the bottom screen; the main
+// screen, at its own aspect, is as tall as that column, so a gap makes it larger, not the small ones
+// smaller (as melonDS does).
+struct UrsoHybrid {
+    float main_width, main_height, column_width;
+};
+
+static UrsoHybrid UrsoHybridSize(bool swapped) {
+    const float gap =
+        std::clamp(static_cast<float>(Settings::values.screen_gap.GetValue()), 0.0f, 500.0f);
+    const float column_width = Core::kScreenTopWidth / 2.25f;
+    const float main_height =
+        column_width * (TOP_SCREEN_ASPECT_RATIO + BOT_SCREEN_ASPECT_RATIO) + gap;
+    const float main_aspect = swapped ? BOT_SCREEN_ASPECT_RATIO : TOP_SCREEN_ASPECT_RATIO;
+    return {main_height / main_aspect, main_height, column_width};
+}
+
 FramebufferLayout HybridScreenLayout(u32 width, u32 height, bool swapped, bool upright) {
     ASSERT(width > 0);
     ASSERT(height > 0);
@@ -311,16 +332,40 @@ FramebufferLayout HybridScreenLayout(u32 width, u32 height, bool swapped, bool u
         std::swap(width, height);
     }
 
-    // use Large Screen layout with these specific ratios to get two of the pieces
-    const float scale_factor = swapped ? 2.25 : 1.8;
-    const Settings::SmallScreenPosition pos = swapped ? Settings::SmallScreenPosition::TopRight
-                                                      : Settings::SmallScreenPosition::BottomRight;
-    // always pass false as the upright value here, as it is being handled here not there
-    FramebufferLayout res = LargeFrameLayout(width, height, swapped, false, scale_factor, pos);
-    const Common::Rectangle<u32> main = swapped ? res.bottom_screen : res.top_screen;
-    const Common::Rectangle<u32> small = swapped ? res.top_screen : res.bottom_screen;
-    res.additional_screen = Common::Rectangle<u32>{small.left, swapped ? small.bottom : main.top,
-                                                   small.right, swapped ? main.bottom : small.top};
+    // Urso fork: built here instead of from the large screen layout, so screen_gap lands between the
+    // two small screens stacked on the right (never between the main screen and them), every screen
+    // keeping its own aspect. Without a gap it is the same layout as before: the main screen on the
+    // left, and on the right, as tall as it, the top screen above the bottom one.
+    FramebufferLayout res{width, height, true, true, {}, {}, !upright};
+    const UrsoHybrid size = UrsoHybridSize(swapped);
+    const float main_width = size.main_width, main_height = size.main_height;
+    const float column_width = size.column_width;
+    const float total_width = main_width + column_width;
+
+    float scale = std::min(width / total_width, height / main_height);
+    if (Settings::values.use_integer_scaling.GetValue() && scale >= 1.0f) {
+        scale = std::floor(scale);
+    }
+    const float left = (width - total_width * scale) / 2;
+    const float top = (height - main_height * scale) / 2;
+    const auto at = [](float v) { return static_cast<u32>(std::lround(std::max(v, 0.0f))); };
+
+    const float column_left = left + main_width * scale;
+    const float column_right = left + total_width * scale;
+    const float bottom = top + main_height * scale;
+    const Common::Rectangle<u32> main{at(left), at(top), at(column_left), at(bottom)};
+    const Common::Rectangle<u32> small_top{
+        at(column_left), at(top), at(column_right),
+        at(top + column_width * TOP_SCREEN_ASPECT_RATIO * scale)};
+    const Common::Rectangle<u32> small_bottom{
+        at(column_left), at(bottom - column_width * BOT_SCREEN_ASPECT_RATIO * scale),
+        at(column_right), at(bottom)};
+
+    // the main screen is the top one, or the bottom one when swapped; the other small one is the
+    // "additional" screen
+    res.top_screen = swapped ? small_top : main;
+    res.bottom_screen = swapped ? main : small_bottom;
+    res.additional_screen = swapped ? small_bottom : small_top;
     res.additional_screen_is_bottom = swapped;
     res.additional_screen_enabled = true;
     res.is_rotated = !upright;
@@ -512,7 +557,8 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
                 width = std::max(largeWidth, smallWidth) * res_scale;
                 height = (largeHeight + smallHeight) * res_scale + gap;
             } else {
-                width = (largeWidth + smallWidth) * res_scale + gap;
+                // Urso fork: no gap side by side (LargeFrameLayout)
+                width = (largeWidth + smallWidth) * res_scale;
                 height = std::max(largeHeight, smallHeight) * res_scale;
             }
 
@@ -526,7 +572,8 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
             break;
         }
         case Settings::LayoutOption::SideScreen:
-            width = (Core::kScreenTopWidth + Core::kScreenBottomWidth) * res_scale + gap;
+            // Urso fork: no gap side by side (LargeFrameLayout)
+            width = (Core::kScreenTopWidth + Core::kScreenBottomWidth) * res_scale;
             height = Core::kScreenTopHeight * res_scale;
 
             if (Settings::values.upright_screen.GetValue()) {
@@ -536,16 +583,11 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
                                       Settings::values.upright_screen.GetValue(), 1,
                                       Settings::SmallScreenPosition::MiddleRight);
             break;
-        case Settings::LayoutOption::HybridScreen:
-            height = Core::kScreenTopHeight * res_scale;
-
-            if (Settings::values.swap_screen.GetValue()) {
-                width = Core::kScreenBottomWidth;
-            } else {
-                width = Core::kScreenTopWidth;
-            }
-            // 2.25f comes from HybridScreenLayout's scale_factor value.
-            width = static_cast<int>((width + (Core::kScreenTopWidth / 2.25f)) * res_scale);
+        case Settings::LayoutOption::HybridScreen: {
+            // Urso fork: the sizes HybridScreenLayout uses (the gap makes the main screen larger)
+            const UrsoHybrid size = UrsoHybridSize(Settings::values.swap_screen.GetValue());
+            height = static_cast<u32>(std::lround(size.main_height * res_scale));
+            width = static_cast<u32>(std::lround((size.main_width + size.column_width) * res_scale));
 
             if (Settings::values.upright_screen.GetValue()) {
                 std::swap(width, height);
@@ -554,6 +596,7 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
             layout = HybridScreenLayout(width, height, Settings::values.swap_screen.GetValue(),
                                         Settings::values.upright_screen.GetValue());
             break;
+        }
         case Settings::LayoutOption::Default:
         default:
             width = Core::kScreenTopWidth * res_scale;
