@@ -60,6 +60,7 @@ foreach(KEY IN ITEMS
     "simulate_3ds_gpu_timings"
     "layout_option"
     "urso_touch_window"
+    "urso_gap_size"
     "swap_screen"
     "upright_screen"
     "secondary_display_layout"

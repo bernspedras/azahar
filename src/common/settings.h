@@ -599,6 +599,8 @@ struct Values {
     // Urso fork: the secondary window always draws the bottom (touch) screen, whatever the layout, for a phone
     // to show it (the window is kept off the screen). Separate Windows works as upstream.
     SwitchableSetting<bool> urso_touch_window{false, Keys::urso_touch_window};
+    // Urso fork: the screen_gap the "Urso Screen Gap On" shortcut sets (the app writes it; off = 0)
+    SwitchableSetting<int> urso_gap_size{112, Keys::urso_gap_size};
     SwitchableSetting<bool> swap_screen{false, Keys::swap_screen};
     SwitchableSetting<bool> upright_screen{false, Keys::upright_screen};
     SwitchableSetting<SecondaryDisplayLayout> secondary_display_layout{

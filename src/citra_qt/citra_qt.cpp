@@ -962,6 +962,13 @@ void GMainWindow::InitializeHotkeys() {
                      [set_layout] { set_layout(Settings::LayoutOption::LargeScreen); });
     connect_shortcut(QStringLiteral("Set Screen Layout Hybrid Screen"),
                      [set_layout] { set_layout(Settings::LayoutOption::HybridScreen); });
+    // Urso fork: the gap between the screens, live (it only shows where they stand one above the other)
+    const auto set_gap = [this](bool on) {
+        Settings::values.screen_gap = on ? std::max(Settings::values.urso_gap_size.GetValue(), 0) : 0;
+        system.ApplySettings();
+    };
+    connect_shortcut(QStringLiteral("Urso Screen Gap On"), [set_gap] { set_gap(true); });
+    connect_shortcut(QStringLiteral("Urso Screen Gap Off"), [set_gap] { set_gap(false); });
     connect_shortcut(QStringLiteral("Exit Fullscreen"), [&] {
         if (emulation_running) {
             if (secondary_window->isActiveWindow()) {

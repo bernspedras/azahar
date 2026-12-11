@@ -106,6 +106,9 @@ const std::vector<UISettings::Shortcut> QtConfig::default_hotkeys{ {
      {QStringLiteral("Set Screen Layout Side by Side"),  QStringLiteral("Main Window"), {QStringLiteral("Ctrl+Shift+3"), QStringLiteral(""), Qt::ApplicationShortcut}},
      {QStringLiteral("Set Screen Layout Large Screen"),  QStringLiteral("Main Window"), {QStringLiteral("Ctrl+Shift+4"), QStringLiteral(""), Qt::ApplicationShortcut}},
      {QStringLiteral("Set Screen Layout Hybrid Screen"), QStringLiteral("Main Window"), {QStringLiteral("Ctrl+Shift+5"), QStringLiteral(""), Qt::ApplicationShortcut}},
+     // Urso fork: the gap between the screens on (urso_gap_size) / off, live (the same keys in our melonDS fork)
+     {QStringLiteral("Urso Screen Gap On"),      QStringLiteral("Main Window"), {QStringLiteral("Ctrl+Shift+7"), QStringLiteral(""), Qt::ApplicationShortcut}},
+     {QStringLiteral("Urso Screen Gap Off"),     QStringLiteral("Main Window"), {QStringLiteral("Ctrl+Shift+8"), QStringLiteral(""), Qt::ApplicationShortcut}},
      {QStringLiteral("Toggle Status Bar"),        QStringLiteral("Main Window"), {QStringLiteral("Ctrl+S"), QStringLiteral(""), Qt::ApplicationShortcut}},
      {QStringLiteral("Toggle Texture Dumping"),   QStringLiteral("Main Window"), {QStringLiteral(""),       QStringLiteral(""), Qt::ApplicationShortcut}},
      {QStringLiteral("Toggle Turbo Mode"),        QStringLiteral("Main Window"), {QStringLiteral(""),      QStringLiteral(""), Qt::ApplicationShortcut}},
@@ -564,6 +567,7 @@ void QtConfig::ReadLayoutValues() {
     ReadGlobalSetting(Settings::values.anaglyph_shader_name);
     ReadGlobalSetting(Settings::values.layout_option);
     ReadGlobalSetting(Settings::values.urso_touch_window);
+    ReadGlobalSetting(Settings::values.urso_gap_size);
     ReadGlobalSetting(Settings::values.swap_screen);
     ReadGlobalSetting(Settings::values.upright_screen);
     ReadGlobalSetting(Settings::values.large_screen_proportion);
@@ -1164,6 +1168,7 @@ void QtConfig::SaveLayoutValues() {
     WriteGlobalSetting(Settings::values.anaglyph_shader_name);
     WriteGlobalSetting(Settings::values.layout_option);
     WriteGlobalSetting(Settings::values.urso_touch_window);
+    WriteGlobalSetting(Settings::values.urso_gap_size);
     WriteGlobalSetting(Settings::values.swap_screen);
     WriteGlobalSetting(Settings::values.upright_screen);
     WriteGlobalSetting(Settings::values.large_screen_proportion);

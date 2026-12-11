@@ -237,6 +237,7 @@ void RestoreGlobalState(bool is_powered_on) {
     values.simulate_3ds_gpu_timings.SetGlobal(true);
     values.layout_option.SetGlobal(true);
     values.urso_touch_window.SetGlobal(true);
+    values.urso_gap_size.SetGlobal(true);
     values.portrait_layout_option.SetGlobal(true);
     values.secondary_display_layout.SetGlobal(true);
     values.layouts_to_cycle.SetGlobal(true);
